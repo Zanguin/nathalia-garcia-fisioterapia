@@ -11,4 +11,26 @@
   const url=`https://wa.me/5518997812355?text=${encodeURIComponent('Olá, Nathalia. Gostaria de agendar uma avaliação de fisioterapia domiciliar.')}`;
   document.querySelectorAll('[data-whats]').forEach(a=>{a.href=url;a.target='_blank';a.rel='noopener noreferrer';});
   document.querySelectorAll('[data-ano]').forEach(el=>el.textContent=new Date().getFullYear());
+  const gallery=document.querySelector('[data-carousel]');
+  if(gallery){
+    const slides=[...gallery.querySelectorAll('[data-slide]')];
+    const dots=[...gallery.querySelectorAll('[data-slide-to]')];
+    const counter=gallery.querySelector('[data-carousel-counter]');
+    let current=0;
+    const showSlide=(index)=>{
+      current=(index+slides.length)%slides.length;
+      slides.forEach((slide,i)=>{const active=i===current;slide.classList.toggle('ativa',active);slide.setAttribute('aria-hidden',String(!active));});
+      gallery.dataset.orientacao=slides[current].dataset.orientacao||'vertical';
+      dots.forEach((dot,i)=>dot.setAttribute('aria-current',String(i===current)));
+      if(counter)counter.textContent=`${String(current+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
+    };
+    gallery.querySelector('[data-carousel-prev]')?.addEventListener('click',()=>showSlide(current-1));
+    gallery.querySelector('[data-carousel-next]')?.addEventListener('click',()=>showSlide(current+1));
+    dots.forEach(dot=>dot.addEventListener('click',()=>showSlide(Number(dot.dataset.slideTo))));
+    gallery.addEventListener('keydown',event=>{
+      if(event.key==='ArrowLeft'){event.preventDefault();showSlide(current-1);}
+      if(event.key==='ArrowRight'){event.preventDefault();showSlide(current+1);}
+    });
+    showSlide(current);
+  }
 })();
